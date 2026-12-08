@@ -4,11 +4,11 @@ import { QueryCommand, PutCommand, DeleteCommand,UpdateCommand } from "@aws-sdk/
 
 class dbObject{
     table;
-    uuid;
+    id;
 
     constructor(table,uuid){
         this.table = table;
-        this.uuid = uuid;
+        this.id = uuid;
     }
 
     fetch(){
