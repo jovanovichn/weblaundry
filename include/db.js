@@ -5,8 +5,13 @@ import {
 
 // 1. Initialize the base client (uses region/credentials from your environment)
 const client = new DynamoDBClient({
-    region: "ap-southeast-2", 
+    region: "local", 
     endpoint: "http://localhost:8000",
+    credentials: {
+      accessKeyId: "fakeMyKeyId",
+      secretAccessKey: "fakeSecretAccessKey",
+    },
+
 });
 
 // 2. Wrap with DocumentClient for native JS object support

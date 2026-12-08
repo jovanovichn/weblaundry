@@ -1,0 +1,25 @@
+<script src="/js/jquery-4.1.0.min.js"></script>
+<script>
+function onSubmit(){
+    if($('#table').val() && $('#uuid').val()){
+        $.post("/editRecord", {
+            table: $('#table').val(),
+            uuid: $('#uuid').val()
+        }).done(function(response){
+            const data = JSON.parse(response);
+            let html = "";
+            for(key in data){
+                html += "<input type='text' name='"+key+"' value='"+data[key]+"'/><br./>";                
+            }
+            $("#divValues").html(html);
+        });        
+    }
+
+}
+</script>
+<form id="form1" action="/editRecord">
+    Table:<input type="text" id="table" ame="table" value="Pages"/><br/>
+    Uuid:<input type="text" id="uuid" name="uuid"/><br/>
+    <div id="divValues"></div>
+    <input type="button" value="submit" onclick="onSubmit()"/>
+</form>

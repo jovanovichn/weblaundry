@@ -1,13 +1,32 @@
-import {dbClient} from "./include/db.js";
-import { PutCommand, DeleteCommand,UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { response } from "express";
+import {dbClient} from "./db.js";
+import { QueryCommand, PutCommand, DeleteCommand,UpdateCommand } from "@aws-sdk/lib-dynamodb";
 
 class dbObject{
     table;
     uuid;
 
-    dbObject(table,uuid){
+    constructor(table,uuid){
         this.table = table;
         this.uuid = uuid;
+    }
+
+    fetch(){
+        const command = new QueryCommand({
+            TableName: this.table,
+            KeyConditionExpression: "id = :uuid",
+            ExpressionAttributeValues: {
+                ":uuid": this.uuid,
+            },
+        });
+
+        return dbClient.send(command);
+    }
+
+    populate(reponse){
+        for(key in response.Item){
+            this[key] = response[key];
+        }
     }
 
     insert(){
@@ -22,7 +41,35 @@ class dbObject{
             ConditionExpression: "attribute_not_exists(uuid)",
         });
 
-        return docClient.send(command);
+        return dbClient.send(command);
+    }
+
+    static scan(table,search){
+        let filterExpression = "";
+        let filterExpressionArray = [];
+        let expressionAttributeNames = {}
+        let expressionAttributeValues = {};
+        for(const [key,value] of search){
+            try{
+                let searchValue = search[key];
+                if(searchValue){
+                    expressionAttributeNames["#"+key] = key;
+                    expressionAttributeValues[":"+key] = searchValue;
+                    filterExpressionArray[key] = "#"+key+" = :"+key;
+                }
+            }catch(ex){}
+        }
+        filterExpression = filterExpressionArray.join(",");
+        const command = new ScanCommand({
+            TableName: table,
+            // Optional: Filter results after reading
+            FilterExpression: filterExpression,
+            ExpressionAttributeNames: expressionAttributeNames,
+            ExpressionAttributeValues: expressionAttributeValues
+        });
+
+        return dbClient.send(command);
+
     }
 
     delete(){
@@ -67,3 +114,5 @@ class dbObject{
         return returnArray;
     }
 }
+
+export {dbObject}
