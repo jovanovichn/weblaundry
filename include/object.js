@@ -107,7 +107,7 @@ class dbObject{
     getDbKeys(){
         let returnArray = [];
         for(key in this){
-            if (key != "table") {
+            if (key != "table" && key != "sk") {
                 returnArray[key] = key;
             }            
         }
